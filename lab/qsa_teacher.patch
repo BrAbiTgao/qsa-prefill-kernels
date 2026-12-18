@@ -1,0 +1,20 @@
+--- sampling/sampling_pipeline.py
++++ sampling/sampling_pipeline.py
+@@ -54,6 +54,8 @@
+         logits; they replace the stages after the watermark.
+         """
+         sampling_info = forward_batch.sampling_info
++        from qsa_teacher import snapshot, force
++        raw = snapshot(logits_output.next_token_logits, forward_batch)
+         if observer is not None and not observer.is_active(sampling_info):
+             observer = None
+         observer_state = _adjust_before_watermark(
+@@ -105,6 +107,8 @@
+                     else {}
+                 ),
+             )
++        if raw is not None:
++            next_token_ids = force(raw, logits_output.next_token_logits, forward_batch, next_token_ids)
+         if observer_state is not None:
+             logits_output.auxiliary_device_output = observer.after_sample(
+                 observer_state, next_token_ids

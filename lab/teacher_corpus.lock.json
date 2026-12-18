@@ -1,0 +1,243 @@
+{
+  "sha256": "ce958804ed1ca1edf5154517322352a898d4ca839191264136853ec30edf8035",
+  "documents": [
+    {
+      "doc_id": "pg-24264",
+      "split": "smoke",
+      "domain": "zh",
+      "source": "https://www.gutenberg.org/ebooks/24264",
+      "text_sha256": "c126b8387e0019c5ea49e83c88510166c60b200d7c5072f7b2fbde0a79044188"
+    },
+    {
+      "doc_id": "pg-23962",
+      "split": "pilot",
+      "domain": "zh",
+      "source": "https://www.gutenberg.org/ebooks/23962",
+      "text_sha256": "8f3b34d4a28199da3c98f2cc63fb6852bfed154e214a3a4d94938df153652973"
+    },
+    {
+      "doc_id": "pg-23863",
+      "split": "pilot",
+      "domain": "zh",
+      "source": "https://www.gutenberg.org/ebooks/23863",
+      "text_sha256": "118b3c5b8ce306c5c6fa17812b85fe7dc5e3d5e6ce1184a2f400be0f57e51269"
+    },
+    {
+      "doc_id": "pg-23910",
+      "split": "pilot",
+      "domain": "zh",
+      "source": "https://www.gutenberg.org/ebooks/23910",
+      "text_sha256": "2226f49893c3997dc70abf298c7771499849a0e9d4f135594de1fdc58247a039"
+    },
+    {
+      "doc_id": "pg-24032",
+      "split": "pilot",
+      "domain": "zh",
+      "source": "https://www.gutenberg.org/ebooks/24032",
+      "text_sha256": "03e1dba85692fe3c32fb0477f228764cc955a6ea3818d55ae24150a6946dd755"
+    },
+    {
+      "doc_id": "pg-23818",
+      "split": "pilot",
+      "domain": "zh",
+      "source": "https://www.gutenberg.org/ebooks/23818",
+      "text_sha256": "b2fba20872c85146b0a4f4e7db9285d6a0e88927612ad791affaeea97cc60ba4"
+    },
+    {
+      "doc_id": "pg-25349",
+      "split": "pilot",
+      "domain": "zh",
+      "source": "https://www.gutenberg.org/ebooks/25349",
+      "text_sha256": "9c2741081a9daa1ef9ea4400142b317865a39b31403320ff1d283e07e95440bf"
+    },
+    {
+      "doc_id": "pg-23835",
+      "split": "pilot",
+      "domain": "zh",
+      "source": "https://www.gutenberg.org/ebooks/23835",
+      "text_sha256": "eb5ba0c668277ec91f32e4b0369bf3e1c4393051200b0cf72385f18482fff0e9"
+    },
+    {
+      "doc_id": "pg-25124",
+      "split": "pilot",
+      "domain": "zh",
+      "source": "https://www.gutenberg.org/ebooks/25124",
+      "text_sha256": "8cd0db67f050714798441e05956766994a216a74b3b4561bf8c8e71ac08ecc44"
+    },
+    {
+      "doc_id": "pg-25376",
+      "split": "pilot",
+      "domain": "zh",
+      "source": "https://www.gutenberg.org/ebooks/25376",
+      "text_sha256": "47ff4a38fe0f24f97fc807f541bab6c44591d5ce6f391361639e0d5c621a05de"
+    },
+    {
+      "doc_id": "pg-24138",
+      "split": "pilot",
+      "domain": "zh",
+      "source": "https://www.gutenberg.org/ebooks/24138",
+      "text_sha256": "cecef028649a03b8804ca882fb4663e0c3276d841afe5583628deb797e21c479"
+    },
+    {
+      "doc_id": "pg-24099",
+      "split": "pilot",
+      "domain": "zh",
+      "source": "https://www.gutenberg.org/ebooks/24099",
+      "text_sha256": "a017e2403d64bfb5c958300451c509efcf3bbc32d57c683f09e2ebbcac19571f"
+    },
+    {
+      "doc_id": "pg-1342",
+      "split": "smoke",
+      "domain": "en",
+      "source": "https://www.gutenberg.org/ebooks/1342",
+      "text_sha256": "1d4d53785319e90fa042d98e57cd1408c379d3ed863bac4bb74e8aa23e8b0d1f"
+    },
+    {
+      "doc_id": "pg-2701",
+      "split": "pilot",
+      "domain": "en",
+      "source": "https://www.gutenberg.org/ebooks/2701",
+      "text_sha256": "62a3155fef4a8ca33fcbd3cbeb4b66a9c2d620736bbf72dd441be6b8ef351811"
+    },
+    {
+      "doc_id": "pg-84",
+      "split": "pilot",
+      "domain": "en",
+      "source": "https://www.gutenberg.org/ebooks/84",
+      "text_sha256": "2174315e9ef2578d6ebe60b78e51718e21eadfbc33a8f36265fc6daba6e1f036"
+    },
+    {
+      "doc_id": "pg-1661",
+      "split": "pilot",
+      "domain": "en",
+      "source": "https://www.gutenberg.org/ebooks/1661",
+      "text_sha256": "a6a7481636007a3f70832da5326ef7f87f7a2e0f2a70f79e73874983995959c2"
+    },
+    {
+      "doc_id": "pg-98",
+      "split": "pilot",
+      "domain": "en",
+      "source": "https://www.gutenberg.org/ebooks/98",
+      "text_sha256": "ad99c688fc117102a9d7393d7ca16b76d8a78260f31b2eaee4ee00a2c427cb14"
+    },
+    {
+      "doc_id": "pg-2600",
+      "split": "pilot",
+      "domain": "en",
+      "source": "https://www.gutenberg.org/ebooks/2600",
+      "text_sha256": "c7f5ed2a88baeaf73e8d662a46d9c6940115134f6b3aa3a6dde6cd8399908e61"
+    },
+    {
+      "doc_id": "pg-1260",
+      "split": "pilot",
+      "domain": "en",
+      "source": "https://www.gutenberg.org/ebooks/1260",
+      "text_sha256": "74e2b7c39fba357ac7f00a4e87cc3002fe6541c7ffc6ce3db6266655ef5ebe7e"
+    },
+    {
+      "doc_id": "pg-76",
+      "split": "pilot",
+      "domain": "en",
+      "source": "https://www.gutenberg.org/ebooks/76",
+      "text_sha256": "5c35aa1df2ddb134a60338528b6bc737e994f00c989d23cf7317347b205c4c1f"
+    },
+    {
+      "doc_id": "pg-1400",
+      "split": "pilot",
+      "domain": "en",
+      "source": "https://www.gutenberg.org/ebooks/1400",
+      "text_sha256": "ba575509e037bbc8033e394277e91f7590b5d7494d0befe4c176eced005735f6"
+    },
+    {
+      "doc_id": "pg-4300",
+      "split": "pilot",
+      "domain": "en",
+      "source": "https://www.gutenberg.org/ebooks/4300",
+      "text_sha256": "5062de771dc4970b6c6c9bffeb27fe567dd7b988a2ddcb4919d2b386ff05b375"
+    },
+    {
+      "doc_id": "pg-174",
+      "split": "pilot",
+      "domain": "en",
+      "source": "https://www.gutenberg.org/ebooks/174",
+      "text_sha256": "57a697cb9c6bf2b9ebb9b3698e36861a82e38880a5e77e9802bc7c7139ca0a64"
+    },
+    {
+      "doc_id": "pg-345",
+      "split": "pilot",
+      "domain": "en",
+      "source": "https://www.gutenberg.org/ebooks/345",
+      "text_sha256": "ad24e2799ccb8c7ef23fe8e13b743bacba76928dc1e670e1fb801f2613307259"
+    },
+    {
+      "doc_id": "sglang-scheduler",
+      "split": "pilot",
+      "domain": "code",
+      "source": "https://github.com/sgl-project/sglang/blob/a790f5cd1cd386e7e5297197d3b1366f32b56762/python/sglang/srt/managers/scheduler.py",
+      "text_sha256": "c1d18a452f346b6d0d112aeccdfb83d25ed8a3674c8d6b58d3908182caf5d22e"
+    },
+    {
+      "doc_id": "sglang-memory_pool",
+      "split": "pilot",
+      "domain": "code",
+      "source": "https://github.com/sgl-project/sglang/blob/a790f5cd1cd386e7e5297197d3b1366f32b56762/python/sglang/srt/mem_cache/memory_pool.py",
+      "text_sha256": "a621d5874845f2c45179fdce05885e35b0ae52f4ce9e60fcaf5aeac0c8041b2c"
+    },
+    {
+      "doc_id": "sglang-aiter_backend",
+      "split": "pilot",
+      "domain": "code",
+      "source": "https://github.com/sgl-project/sglang/blob/a790f5cd1cd386e7e5297197d3b1366f32b56762/python/sglang/srt/layers/attention/aiter_backend.py",
+      "text_sha256": "a2f0ee7fa9f9ee60c54daddca8651860b320021ab6d4d4c2cd9ff9da08cf1c2e"
+    },
+    {
+      "doc_id": "sglang-deepseek_v4",
+      "split": "pilot",
+      "domain": "code",
+      "source": "https://github.com/sgl-project/sglang/blob/a790f5cd1cd386e7e5297197d3b1366f32b56762/python/sglang/srt/models/deepseek_v4.py",
+      "text_sha256": "e52112732360e492c727d0591a48c2814337c6f2ff5495f760985b97ed907293"
+    },
+    {
+      "doc_id": "sglang-unified_radix_cache",
+      "split": "pilot",
+      "domain": "code",
+      "source": "https://github.com/sgl-project/sglang/blob/a790f5cd1cd386e7e5297197d3b1366f32b56762/python/sglang/srt/mem_cache/unified_radix_cache.py",
+      "text_sha256": "deaa80f1fc6f72f42b0b227da25dc675fc68e7e24a9a9fb305f50e4fd7ccd690"
+    },
+    {
+      "doc_id": "sglang-kimi_k3",
+      "split": "pilot",
+      "domain": "code",
+      "source": "https://github.com/sgl-project/sglang/blob/a790f5cd1cd386e7e5297197d3b1366f32b56762/python/sglang/srt/models/kimi_k3.py",
+      "text_sha256": "76cb764a8d28cdc6bba9c3cffc8d27929bde10231b2a1c652ddd75d6d0782c84"
+    },
+    {
+      "doc_id": "sglang-tokenizer_manager",
+      "split": "pilot",
+      "domain": "code",
+      "source": "https://github.com/sgl-project/sglang/blob/a790f5cd1cd386e7e5297197d3b1366f32b56762/python/sglang/srt/managers/tokenizer_manager.py",
+      "text_sha256": "dc9d16d3bcb146281b23b16a8e7edd550e101b72d259476c659a426eb48ef6a3"
+    },
+    {
+      "doc_id": "sglang-decode",
+      "split": "pilot",
+      "domain": "code",
+      "source": "https://github.com/sgl-project/sglang/blob/a790f5cd1cd386e7e5297197d3b1366f32b56762/python/sglang/srt/disaggregation/decode.py",
+      "text_sha256": "124ae7e10d98ccfddcb7f57cae11a470c335576eb8efc4d86edfce64c933e177"
+    },
+    {
+      "doc_id": "sglang-model_runner",
+      "split": "pilot",
+      "domain": "code",
+      "source": "https://github.com/sgl-project/sglang/blob/a790f5cd1cd386e7e5297197d3b1366f32b56762/python/sglang/srt/model_executor/model_runner.py",
+      "text_sha256": "e71d4eb13b0e4bca12a6c7ec1febc34d9ab36a10005eef3e6ba3087473f2b432"
+    },
+    {
+      "doc_id": "sglang-dflash_worker_v2",
+      "split": "pilot",
+      "domain": "code",
+      "source": "https://github.com/sgl-project/sglang/blob/a790f5cd1cd386e7e5297197d3b1366f32b56762/python/sglang/srt/speculative/dflash_worker_v2.py",
+      "text_sha256": "37cc4bbd1204b3e419b2ba68a185c9a42ec2161fef31deaea8947940d2d27e77"
+    }
+  ]
+}

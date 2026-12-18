@@ -1,0 +1,20 @@
+{
+  "image": "lmsysorg/sglang@sha256:a574b8c4d271459718a64f9dacd5ba373fcd4e75ee99770abeab4203557eccbd",
+  "model": {
+    "id": "Qwen/Qwen4-35B-A3B-FP8",
+    "revision": "96ea0a8503cae69ab63ba4710bce595e50d2998e",
+    "config_sha256": "fd8c8182b75563f52bec557fabaa54b451dbb2a34ae80e2d641cf1c3ea51e70f"
+  },
+  "runtime_files": {
+    "sglang/srt/layers/attention/linear/kernels/state_pool_io.py": "4c4a5437623e128c1d69040be8c5a47807ac6275043c656ed2d3acb5ef40086f",
+    "sglang/srt/layers/attention/linear/kernels/gdn_flashinfer.py": "cc91f4f46e1308178588b739909b8ddfb43b003950991119b3ad8f9072fb7161",
+    "flashinfer/gdn_prefill.py": "962d2904136a9298f6c3408e059c61c363f98fb096f775c203f9b763322aa740",
+    "flash_qla/ops/gated_delta_rule/chunk/__init__.py": "434bc12ef6f397900e6bd1c732bc7b8e4e86bc0199e15518d3710b42ac8773dd"
+  },
+  "repos": {
+    "sglang": ["sgl-project/sglang", "a790f5cd1cd386e7e5297197d3b1366f32b56762"],
+    "flashinfer": ["flashinfer-ai/flashinfer", "77039051b0be921788dc2784ec41423b558878ec"],
+    "flashqla": ["QwenLM/FlashQLA", "b35389a34b27405c30b568fece455693762e80e4"],
+    "vllm": ["vllm-project/vllm", "10d2504273820e31badfabe39af56550371341a6"]
+  }
+}

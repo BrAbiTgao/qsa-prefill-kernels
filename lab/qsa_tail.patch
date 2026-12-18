@@ -1,0 +1,30 @@
+--- attention/qsa/sparse_attn.py
++++ attention/qsa/sparse_attn.py
+@@ -63,6 +63,7 @@
+     BLOCK_M: tl.constexpr,
+     BLOCK_N: tl.constexpr,
+     HEAD_DIM: tl.constexpr,
++    LAB_QUERY_OFFSET: tl.constexpr = 0,
+ ):
+     batch_group = tl.program_id(1)
+     group = batch_group % NUM_KV_HEADS
+@@ -71,7 +72,7 @@
+     batch = batch_group // NUM_KV_HEADS
+     seq_start = tl.load(cu_seqlens + batch).to(tl.int64)
+     seq_end = tl.load(cu_seqlens + batch + 1).to(tl.int64)
+-    query_relative = tl.program_id(0).to(tl.int64)
++    query_relative = tl.program_id(0).to(tl.int64) + LAB_QUERY_OFFSET
+     query = seq_start + query_relative
+     if query >= seq_end:
+         return
+--- sampler.py
++++ sampler.py
+@@ -167,6 +167,8 @@
+             logprob_logits: Optional pre-watermark logits for returned log probabilities.
+         """
+         logits = logits_output.next_token_logits
++        from qsa_hybrid import observe_logits
++        observe_logits(logits)
+         _trace_e2e_sampler(
+             "forward_enter",
+             logits_shape=tuple(logits.shape),

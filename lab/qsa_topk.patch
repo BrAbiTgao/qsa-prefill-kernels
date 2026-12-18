@@ -1,0 +1,15 @@
+--- qsa/qsa_indexer.py
++++ qsa/qsa_indexer.py
+@@ -515,6 +515,12 @@
+                     row_ends[chunk_slice],
+                     topk=self.block_topk,
+                 )
++            if self.layer_id == 3 and logits is not None:
++                from qsa_hybrid import observe_selection
++                observe_selection(
++                    qsa_fast_topk, logits, block_indices, row_start, row_ends[chunk_slice]
++                    - row_starts[chunk_slice], row_starts[chunk_slice],
++                )
+             selected = expand_qsa_block_indices(
+                 block_indices,
+                 query_positions[chunk_slice],
