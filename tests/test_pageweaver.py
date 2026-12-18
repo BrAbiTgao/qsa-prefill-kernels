@@ -10,6 +10,39 @@ from qsa_pageweaver import counts, diagnostics, layout, load_masks, regroup, sim
 
 class PageWeaverTests(unittest.TestCase):
     @unittest.skipUnless(os.getenv("QSA_HIER_CUDA") == "1", "opt in to CUDA")
+    def test_fused_order_and_pack(self):
+        import torch
+        from qsa_regroup import _pack_ordered, _regroup, regroup_pack
+
+        rng = random.Random(42)
+        # End one window with four disjoint 513-block rows: 2052 live
+        # entries including a 1026-element private bucket on either side.
+        mask = (1 << 513) - 1
+        rows = [0] * 60 + [mask << (i * 513) for i in range(4)]
+        rows += [mask << (4096 - 513)] * 64
+        rows += [(1 << 4095) | (1 << (31 + i % 19)) for i in range(64)]
+        rows += [sum(1 << j for j in rng.sample(range(4096), 512 + i % 2)) for i in range(64)]
+        buf = bytearray().join(row.to_bytes(512, "little") for row in rows)
+        n, cap = len(rows), 2052
+        with torch.cuda.stream(torch.cuda.Stream()):
+            bits = torch.frombuffer(buf, dtype=torch.int32).view(n, 128).cuda()
+            order = bits.new_empty(n)
+            sizes = bits.new_empty(n // 4)
+            pairs = torch.empty_like(sizes)
+            ids = bits.new_zeros((n // 4, cap), dtype=torch.int16)
+            _regroup[(n // 64,)](bits, order, W=64, num_warps=8, num_stages=1)
+            _pack_ordered[(n // 4,)](bits, order, ids, sizes, pairs, cap, num_warps=4, num_stages=2)
+            actual = [torch.zeros_like(x) for x in (order, ids, sizes, pairs)]
+            regroup_pack(bits, *actual)
+            self.assertEqual(actual[0].tolist(), regroup(rows, 64, 4))
+            self.assertEqual(actual[2][15].item(), cap)
+            self.assertEqual(actual[3][15].item(), 1026)
+            for x, y in zip(actual, (order, ids, sizes, pairs)):
+                self.assertTrue(torch.equal(x, y))
+            with self.assertRaisesRegex(ValueError, "workspace"):
+                regroup_pack(bits, order, ids[:, :-1], sizes, pairs)
+
+    @unittest.skipUnless(os.getenv("QSA_HIER_CUDA") == "1", "opt in to CUDA")
     def test_gpu_orders(self):
         import torch
         from qsa_regroup import _regroup

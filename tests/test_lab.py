@@ -277,6 +277,34 @@ class Protocol(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "launch sequence"):
             report.operator_labels(names[:-1])
 
+    def test_fusion_report(self):
+        rows = []
+        for case in (2, 3):
+            for layer in range(3, 40, 4):
+                for reverse in (False, True):
+                    arms = ["v2", "w64", "w64_fused"]
+                    times = {name: {a: 1.0 if a == "w64_fused" else 2.0
+                                    for a in (arms[::-1] if reverse else arms)
+                                    if name != "search_pack" or a != "v2"}
+                             for name in ("search_pack", "build", "full", "operator")}
+                    ms = {s: {a: [v] * 6 for a, v in t.items()} for s, t in times.items()}
+                    checks = dict(w64=dict(work=42),
+                                  w64_fused=dict(work=42, output_bitwise=True, table_bitwise=True))
+                    rows.append(dict(case=f"case{case}-layer{layer}", reverse=reverse, ms=ms, medians=times,
+                                     run="capture", gpu="H100", repeats=6, checks=checks))
+        with tempfile.TemporaryDirectory() as folder, redirect_stdout(io.StringIO()) as log:
+            path = Path(folder) / "fusion.jsonl"
+            path.write_text("\n".join(map(json.dumps, rows)))
+            report.show_fusion(path)
+            self.assertEqual(log.getvalue().count("vs w64: +10.00000 ms +50.000%"), 8)
+            rows[0]["checks"]["w64_fused"]["output_bitwise"] = False
+            path.write_text("\n".join(map(json.dumps, rows)))
+            with self.assertRaisesRegex(ValueError, "checks"):
+                report.show_fusion(path)
+            path.write_text("\n".join(map(json.dumps, rows[1:])))
+            with self.assertRaisesRegex(ValueError, "complete paired"):
+                report.show_fusion(path)
+
     def test_w64_counter_order(self):
         cmd = ncu_command(Path("traces"), 190, union=True, hier=True, operator=True, w64=True)
         names = ["_sparse_gqa_prefill", "_hier_attend", "_hier_attend", "_sparse_gqa_prefill"]

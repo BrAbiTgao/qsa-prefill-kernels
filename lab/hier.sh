@@ -10,6 +10,14 @@ if [[ ${1:-} =~ ^(adaptive|reload|v2|operator|w64)$ ]]; then
     shift
 fi
 case "${1:-}" in
+    fusion)
+        [[ $phase == hier && $# == 2 && -f $2/COMPLETE ]] ||
+            { echo "Use: bash hier.sh fusion /absolute/path/to/completed-qsa-w64" >&2; exit 2; }
+        export QSA_FUSION_CAPTURE
+        QSA_FUSION_CAPTURE=$(realpath "$2")
+        bash verda.sh python3 qsa_regroup_probe.py --fusion --repeats 36 \
+            --layers "/captures/${QSA_FUSION_CAPTURE##*/}/private"
+        ;;
     smoke)
         bash verda.sh
         bash verda.sh python3 qsa_union_probe.py --run "--$phase" --length 16384
@@ -64,5 +72,5 @@ print("/root/.cache/huggingface/hub/models--" + m["id"].replace("/", "--") + "/s
                 --replay "/lab/results/$run/private/case$id-layer39.safetensors"
         done
         ;;
-    *) echo "Usage: bash hier.sh [adaptive|reload|v2|operator|w64] smoke|model|replay [run-id]|ncu [run-id] (hier only: sweep [run-id]; v2 only: e2e)" >&2; exit 2 ;;
+    *) echo "Usage: bash hier.sh [adaptive|reload|v2|operator|w64] smoke|model|replay [run-id]|ncu [run-id] (hier only: sweep [run-id]; v2 only: e2e); fusion W64_RUN_DIR" >&2; exit 2 ;;
 esac

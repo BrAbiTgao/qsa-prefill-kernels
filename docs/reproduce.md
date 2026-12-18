@@ -4,7 +4,7 @@
 
 ## 1. 不用 GPU
 
-仅复算 TTFT 需要 Python 3.10+。CPU 与编译测试另外需要 PyTorch、Triton、NumPy 和 safetensors。本地验证环境为 Linux、Python 3.12、PyTorch 2.13.0、Triton 3.7.1。编译器行为与下方正式镜像可能不同。
+仅复算 TTFT 需要 Python 3.10+。CPU 与编译测试另外需要 PyTorch、Triton、NumPy 和 safetensors。融合内核的离线编译与运行还需 NVRTC 和 `cuda-bindings`。本地验证环境为 Linux、Python 3.12、PyTorch 2.13.0+cu130、Triton 3.7.1、cuda-bindings 13.5.0。编译器行为与下方正式镜像可能不同。
 
 ```bash
 python3 benchmarks/summary.py
@@ -35,6 +35,25 @@ bash lab/verda.sh python3 qsa_regroup_probe.py --synthetic --repeats 6
 
 [重分组探针](../lab/qsa_regroup_probe.py)专门比较 V2、W64、W128，额外检查 CPU/GPU 排列、成员位、私有段、恒等排列等。真实采集要求 safetensors 含 `q, k, v, indices, cu`，容器内使用 `/lab/results/...` 路径。
 
+### 融合版三路回放
+
+加 `--fusion` 后对照改为 V2、W64、`w64_fused`。本地单卡合成测试不要求 SM90 或模型。输出文件须为新文件，文件名中保留 `fusion` 便于报告脚本识别。
+
+```bash
+PYTHONPATH=lab:tests QSA_HIER_CUDA=1 python3 -m unittest test_pageweaver
+mkdir -p lab/results
+python3 lab/qsa_regroup_probe.py --fusion --synthetic --repeats 72 --output lab/results/fusion.jsonl
+python3 lab/report.py lab/results/fusion.jsonl
+```
+
+若已有下节 `w64 model` 生成的完整采集，将 `RUN_ID` 设为以 `-qsa-w64` 结尾的目录名，再执行：
+
+```bash
+bash lab/hier.sh fusion "$PWD/lab/results/$RUN_ID"
+```
+
+容器使用只读挂载的 `private/`，在两条输入的十层中逐层回放，每臂 36 次，再逆序重复。不加载权重或启动服务。运行结束后可用 `python3 lab/report.py lab/results/<新运行目录>/fusion.jsonl` 检查。编译、CPU 贪心对照和逐位检查均不计时。
+
 ## 3. 模型与服务
 
 将固定版本的 Qwen4-35B-A3B-FP8 快照放到宿主机 `$HOME/gdn-cache/huggingface/hub/` 的标准 Hugging Face 缓存目录。脚本会检查配置哈希和分片文件头。只有在临时容器内才应用补丁；不要在日常 SGLang 安装目录手工打补丁。
@@ -55,6 +74,7 @@ bash lab/verda.sh python3 qsa_regroup_probe.py --synthetic --repeats 6
 | [ttft.csv](../benchmarks/ttft.csv) | 140 条按轮、按路径汇总的客户端首 token 时间，ms。H200 是 8 轮四路；H100 是 3 类输入各 12 轮三路。 |
 | [layers.csv](../benchmarks/layers.csv) | 220 行，原始模型中捕获的相同层输入。operator 含分配、校验、前缀、建表和注意力；attention 只计预建表的稀疏尾部。 |
 | [windows.csv](../benchmarks/windows.csv) | H100 第 39 层，3 份采集 × 2 类输入 × 2 次启动 × 3 条路径。tail 含建表和搜索、复用已有工作区；不含前缀和输入检查。 |
+| [fusion.csv](../benchmarks/fusion.csv) | RTX 5880 Ada，16K 独立随机选块。正反序各 72 次，先取每轮中位数，再对两轮取平均后比较。单位 ms，V2 不做搜索，故 search_pack_ms 留空。 |
 
 - `random-ids`：SGLang benchmark serving，输出 64 token；每轮每路径 3 次预热、5 次正式请求，记录正式请求中位数。
 - `synthetic`：按固定公式构造的 token 序列。`retrieval`：重复订单记录中的暗号检索。这两项 TTFT 是本地 HTTP 流式请求到第一个生成 token 的时间；每个请求读取 4 个 token。二者与官方客户端不同，不跨输入直接相减。

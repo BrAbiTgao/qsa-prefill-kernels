@@ -65,7 +65,7 @@ def forward(q, k, v, n, indices, cu, scale, *, variant):
     if n not in (4096, 16384) or any(t.device != q.device for t in (k, v, indices, cu)):
         return None
     batch = len(cu) - 1
-    window = {"w64": 64, "w128": 128}.get(variant)
+    window = {"w64": 64, "w128": 128, "w64_fused": 64}.get(variant)
     if variant in ("g4_aligned", "v2") or window:
         if n != 16384 or batch != 1:
             return None
@@ -106,7 +106,12 @@ def forward(q, k, v, n, indices, cu, scale, *, variant):
             # _guard_mark already populated the bitmap. Do not mark twice.
             pairs = torch.empty_like(sizes)
             order = None
-            if window:
+            if variant == "w64_fused":
+                from qsa_regroup import regroup_pack
+
+                order = indices.new_empty(n - PREFIX)
+                regroup_pack(bitmap.view(n - PREFIX, 128), order, ids, sizes, pairs)
+            elif window:
                 from qsa_regroup import _regroup, _pack_ordered
 
                 order = indices.new_empty(n - PREFIX)

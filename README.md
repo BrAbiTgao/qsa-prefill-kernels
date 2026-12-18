@@ -10,7 +10,7 @@ Qwen4-35B-A3B-FP8 在 SGLang 上的三种 Triton 稀疏注意力实现。固定�
 | 2. Hierarchical Union V2 | 相邻 4 行，内部 2+2 | 两对共享的块由四行算；仅一对需要的块尽量只给两行算 | [qsa_hier.py](lab/qsa_hier.py) |
 | 3. Dynamic Regrouping | 窗口内贪心选 4 行 | 在 64 或 128 行内寻找使 KV 并集增量最小的 Query，仍调用 V2 | [qsa_regroup.py](lab/qsa_regroup.py) |
 
-三者共用[双行前缀](lab/qsa_pair.py)和[校验及调度入口](lab/qsa_service.py)。SGLang 原版作为逐 Query 对照，不是第四个自研实现。W64、W128 是同一算法的两种窗口。原版、三种候选及其适用范围见[设计说明](docs/design.md)。
+三者共用[双行前缀](lab/qsa_pair.py)和[校验及调度入口](lab/qsa_service.py)。SGLang 原版作为逐 Query 对照，不是第四个自研实现。W64、W128 是同一算法的两种窗口。W64 另有一个可选的 [CUDA 融合内核](lab/qsa_regroup_pack.cu)，将贪心搜索和压表合为一次启动。原版、三种候选及其适用范围见[设计说明](docs/design.md)。
 
 ## 实测结果
 
@@ -24,6 +24,10 @@ Qwen4-35B-A3B-FP8 在 SGLang 上的三种 Triton 稀疏注意力实现。固定�
 | H100 模板检索 | 374.93 | 未测 | 336.77 | 333.97 | W64 省 10.95% | 省 0.96% |
 
 **随机 ID 上，W64 与 V2 基本打平**，12 轮只有 6 轮更快。模板检索有重复结构，不能代表一般线上请求。这里的算子结果与 TTFT 来自不同计时窗口，不能相乘。[结果口径与复现实验](docs/reproduce.md)
+
+### W64 融合实验
+
+上表的 W64 仍是双内核版本。另在 RTX 5880 Ada 上用独立随机选块测试，融合后搜索与压表从 100.43 降至 86.05 μs，省时 **14.32%**。完整算子从 16.419 降至 16.397 ms，只省 **0.14%**，比 V2 的 16.290 ms 慢 0.65%。这是[本地合成算子测试](benchmarks/fusion.csv)，尚未在 H100 真实选块或端到端服务上验证融合版。
 
 ## 快速开始
 
@@ -41,6 +45,14 @@ python3 lab/compare.py --synthetic --window 128
 ```
 
 合成输入仅用于检查实现与计时流程，不复现模型实际选块分布。加 `--sglang` 可在固定镜像中加入逐行基线。也可以用 `--capture FILE` 替换 `--synthetic`，原始采集不在仓库中。
+
+单独比较 V2、W64 和融合 W64（另需 CUDA 13 的 NVRTC 与 `cuda-bindings`）：
+
+```bash
+mkdir -p lab/results
+python3 lab/qsa_regroup_probe.py --fusion --synthetic --repeats 72 --output lab/results/fusion.jsonl
+python3 lab/report.py lab/results/fusion.jsonl
+```
 
 ## 目录
 

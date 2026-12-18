@@ -871,6 +871,53 @@ def show_regroup(run):
                     print(f"    {arm} {median(pct):+.2f}% [{min(pct):+.2f}, {max(pct):+.2f}]")
 
 
+def show_fusion(path, *, real=None):
+    from qsa_adaptive import LAYERS
+
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    if real is None:
+        real = not rows or rows[0]["run"] != "synthetic"
+    arms = ("v2", "w64", "w64_fused")
+    cases = ({f"case{c}": [f"case{c}-layer{l}" for l in LAYERS] for c in (2, 3)}
+             if real else {"synthetic": ["synthetic-independent"]})
+    keys = [(r["case"], r["reverse"]) for r in rows]
+    if sorted(keys) != sorted((c, d) for names in cases.values() for c in names for d in (False, True)):
+        raise ValueError("Expected complete paired fusion runs")
+    repeats = rows[0]["repeats"]
+    if repeats < 6 or repeats % 6 or len({(r["run"], r["gpu"], r["repeats"]) for r in rows}) != 1:
+        raise ValueError("Mismatched fusion inputs")
+    stages = ("search_pack", "build", "full", "operator")
+    for r in rows:
+        checks = r["checks"]["w64_fused"]
+        if (checks.get("table_bitwise") is not True or checks.get("output_bitwise") is not True
+                or checks["work"] != r["checks"]["w64"]["work"]):
+            raise ValueError("Missing or mismatched fusion checks")
+        for stage in stages:
+            ms = r["ms"][stage]
+            expected = arms[1:] if stage == "search_pack" else arms
+            if (tuple(ms) != (expected[::-1] if r["reverse"] else expected)
+                    or any(len(v) != r["repeats"] or not all(math.isfinite(t) and t > 0 for t in v)
+                           for v in ms.values())
+                    or {a: median(v) for a, v in ms.items()} != r["medians"][stage]):
+                raise ValueError(f"Invalid fusion samples: {stage}")
+    for case, names in cases.items():
+        print(case, "layer sums in ms, positive = time saved by fusion (not TTFT)")
+        for stage in stages:
+            group = [r for r in rows if r["case"] in names]
+            totals = {}
+            for rev in (False, True):
+                timing = [r["medians"][stage] for r in group if r["reverse"] == rev]
+                totals[rev] = {a: sum(t[a] for t in timing) for a in timing[0]}
+            avg = {a: (totals[False][a] + totals[True][a]) / 2 for a in totals[False]}
+            print(stage, *(f"{a}={t:.5f}" for a, t in avg.items()))
+            for arm in avg:
+                if arm == "w64_fused":
+                    continue
+                saved = [100 * (1 - t["w64_fused"] / t[arm]) for t in totals.values()]
+                print(f"  vs {arm}: {avg[arm]-avg['w64_fused']:+.5f} ms",
+                      f"{100*(1-avg['w64_fused']/avg[arm]):+.3f}% (orders {saved[0]:+.3f}%, {saved[1]:+.3f}%)")
+
+
 def show_runs(root):
     found = False
     for marker in sorted(root.rglob("COMPLETE")):
@@ -883,6 +930,8 @@ def show_runs(root):
         print(run, info["runtime"]["gpu"])
         if opts.get("phase") == "regroup":
             show_regroup(run)
+        elif opts.get("phase") == "fusion":
+            show_fusion(run / "fusion.jsonl")
         elif (run / "w64.jsonl").exists():
             model = opts.get("phase") == "w64"
             show_operator(run / "w64.jsonl", real=model, w64=True)
@@ -947,6 +996,8 @@ if __name__ == "__main__":
     path = parser.parse_args().path
     if path.is_dir():
         show_runs(path)
+    elif path.suffix == ".jsonl" and "fusion" in path.stem:
+        show_fusion(path)
     elif path.suffix == ".sqlite":
         show_nsys(path)
     elif path.name == "lazy-sass.csv":

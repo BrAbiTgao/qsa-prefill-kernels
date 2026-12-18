@@ -88,6 +88,10 @@ class ScheduleTests(unittest.TestCase):
 
 @unittest.skipUnless(os.getenv("QSA_COMPILE_SM90") == "1", "offline SM90 check")
 class CompileTests(unittest.TestCase):
+    def test_regroup_pack(self):
+        from qsa_regroup import compile_regroup_pack
+        self.assertTrue(compile_regroup_pack(90).startswith(b"\x7fELF"))
+
     def test_regroup(self):
         from triton.backends.compiler import GPUTarget
         from triton.compiler import ASTSource, compile
